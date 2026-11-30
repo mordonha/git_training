@@ -52,6 +52,8 @@ git_training/
 
 ## Trilha de Estudos e Notas
 
+![git_work_flow_cheatsheet](library/git_work_flow_cheatsheet.jpeg)
+
 O material completo em `library/notas_de_estudo_git_e_github_teomewhy_2025.md` está organizado em nove módulos:
 
 1. **Instalação e primeiros conceitos (`commit tree`):** configuração inicial (`user.name`, `user.email`, `init.defaultBranch`, `core.editor`), área de _staging_ e árvore de commits.
