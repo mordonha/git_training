@@ -1,6 +1,6 @@
 # Cheatsheet: Comandos de Terminal, Git, Commitizen e Semantic Release
 
-Referência rápida organizada com base nas notas de estudo (`notas_de_estudo_git_e_github_teomewhy_2025_2.md`) e no rascunho inicial (`git_commands.txt`).
+Referência rápida organizada com base nas notas de estudo [(`notas_de_estudo_git_e_github_teomewhy_2025.md`)](notas_de_estudo_git_e_github_teomewhy_2025.md)
 
 ---
 

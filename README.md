@@ -40,7 +40,8 @@ git_training/
 ├── library/
 │   ├── presentation/
 │   │   └── .gitkeep                                   # Preserva o diretório vazio no Git (PDFs locais ignorados via .gitignore)
-│   ├── git_commands.txt                               # Consulta rápida de comandos Git
+│   ├── git_cheatsheet.md                              # Consulta rápida de comandos Git
+│   ├── git_work_flow_cheatsheet.jpeg                  # Visão gráfica do uso do Git
 │   ├── Command Line shortcuts.txt                     # Atalhos e comandos essenciais de terminal
 │   └── notas_de_estudo_git_e_github_teomewhy_2025.md  # Caderno completo de estudos e referências
 ├── .gitignore                                         # Regras de exclusão de arquivos locais, PDFs e dependências
@@ -51,6 +52,8 @@ git_training/
 ---
 
 ## Trilha de Estudos e Notas
+
+> **Cheatsheet:** [Git Commands](library/git_cheatsheet.md)
 
 ![git_work_flow_cheatsheet](library/git_work_flow_cheatsheet.jpeg)
 
