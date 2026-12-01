@@ -116,7 +116,8 @@
 - `<comando> > <arquivo>` — redireciona a saída padrão para um arquivo, sobrescrevendo o conteúdo existente (use `>>` para anexar ao final).
 - `type <arquivo>` — exibe o conteúdo de um arquivo de texto no terminal.
 - `echo <texto>` — exibe o texto no terminal (no CMD, aspas não são obrigatórias e costumam aparecer na saída se incluídas).
-- `echo <texto> > <arquivo>` — cria ou sobrescreve um arquivo com o texto informado (atenção: no CMD, o redirecionamento fica fora das aspas, ex.: `echo ola > arquivo.txt`).
+- `echo <texto> > <arquivo>` — cria ou sobrescreve um arquivo com o texto informado (o redirecionamento fica fora das aspas, ex.: `echo ola > arquivo.txt`).
+- `echo <texto> >> <arquivo>` — anexa (_append_) o texto ao final de um arquivo existente, ou cria o arquivo se ainda não existir.
 - `type <arq1> <arq2>` — exibe e concatena o conteúdo de múltiplos arquivos de texto na saída.
 - `Ctrl + C` — interrompe/cancela o comando ou processo em execução.
 - `Ctrl + Shift + C` / `Ctrl + Shift + V` — atalhos comuns em terminais modernos (como o Windows Terminal) para copiar e colar; no console clássico do CMD, copiar/colar padrão costuma usar clique direito, seleção com mouse ou `Ctrl + C` / `Ctrl + V` quando habilitado.
@@ -132,6 +133,7 @@
 - `Get-Content <arquivo>` (alias: `cat`, `type`) — exibe o conteúdo de um arquivo no terminal.
 - `Write-Output "<texto>"` (ou `"<texto>"` / `echo "<texto>"`) — exibe o texto na saída.
 - `"<texto>" | Set-Content <arquivo>` (ou `Out-File <arquivo>`) — cria ou sobrescreve um arquivo com o texto informado.
+- `"<texto>" | Add-Content <arquivo>` (ou `"<texto>" >> <arquivo>`) — anexa (_append_) o texto ao final de um arquivo existente, ou cria o arquivo se não existir.
 - `Get-Content <arq1>, <arq2>` — lê múltiplos arquivos na sequência; para juntar em um único arquivo de texto, prefira `Get-Content <arq1>, <arq2> | Set-Content <saida>` (a passagem múltipla via _alias_ `cat` no estilo Unix pode se comportar de forma diferente do Bash).
 - `Ctrl + C` — interrompe o comando em execução.
 - `Ctrl + Shift + C` / `Ctrl + Shift + V` — copiar e colar em terminais como o Windows Terminal (no console padrão do PowerShell, `Ctrl + C` interrompe comandos e a seleção/cópia depende das opções da janela).
@@ -140,48 +142,62 @@
 
 - `mkdir <diretório>` — cria um diretório.
 - `mkdir <dir1> <dir2> <dir3> ...` — cria múltiplos diretórios passados como argumentos.
-- `mkdir -p <dir1>/<dir2>/<dir3>` — cria diretórios aninhados e todos os diretórios pais ausentes ao longo do caminho; a flag `-p` traz segurança (evita erro se o diretório já existir), embora não seja necessária quando os diretórios pais já existem. _(Nota: sem barra inicial, cria relativo ao diretório atual; com barra inicial `/...`, cria a partir da raiz do sistema)._
+- `mkdir -p <dir1>/<dir2>/<dir3>` — cria diretórios aninhados e todos os diretórios pais ausentes ao longo do caminho; a flag `-p` traz segurança (evita erro se o diretório já existir), embora não seja necessária quando os diretórios pais já existem. _(Sem barra inicial, cria relativo ao diretório atual; com barra inicial `/...`, cria a partir da raiz do sistema)._
 - `mkdir "dir name"` — cria diretórios com espaços ou caracteres especiais usando aspas (ou barra invertida `\` para escapar caracteres especiais, como `mkdir dir\ name`).
-- `<comando> > <arquivo>` — redireciona a saída padrão (`stdout`) de um comando para um arquivo, sobrescrevendo o arquivo se já existir (ex.: `ls > output.txt`; use `>>` para anexar sem sobrescrever).
+- `<comando> > <arquivo>` — redireciona a saída padrão (`stdout`) de um comando para um arquivo, sobrescrevendo o arquivo se já existir (ex.: `ls > output.txt`).
+- `<comando> >> <arquivo>` (ex.: `cat arq1.txt >> arq2.txt` ou `echo "linha" >> arquivo.txt`) — não sobrescreve o arquivo original e realiza _append_ ao final do arquivo de destino, criando-o se ainda não existir.
 - `cat <arquivo>` — exibe no terminal o conteúdo do arquivo.
 - `echo "<texto>"` — exibe no terminal o texto digitado.
-- `echo "<texto>" > <arquivo>` — cria ou sobrescreve um arquivo com o texto informado _(atenção: o `>` fica **fora** das aspas, senão o símbolo `>` vira parte do texto exibido/gravado)_.
+- `echo "<texto>" > <arquivo>` — cria ou sobrescreve um arquivo com o texto informado _(o `>` fica **fora** das aspas, senão o símbolo `>` vira parte do texto exibido/gravado)_.
 - `cat <arquivo1> <arquivo2>` — exibe e concatena o conteúdo de múltiplos arquivos de texto na saída padrão (ex.: `cat arq1.txt arq2.txt > combinado.txt`).
 - **Wildcards / _globs_ em caminhos:** `*` corresponde a zero ou mais caracteres (ex.: `*.txt`) e `?` corresponde a exatamente um caractere (ex.: `nota?.md`) — são expandidos pelo shell antes de passar os nomes ao comando.
 - `Ctrl + C` — envia sinal de interrupção (`SIGINT`) para cancelar o comando atual ou sair de um loop/interação em execução.
+- `q` — sai de visualizadores/paginadores interativos (como `less`, `man` ou saídas paginadas do `git`), e não interrompe qualquer comando em execução geral.
 - `Ctrl + Shift + C` — copia o conteúdo selecionado no terminal.
 - `Ctrl + Shift + V` — cola o conteúdo da área de transferência no terminal.
 
 ---
 
-4. Moving and manipulating files
+## 4. Moving and manipulating files - move, rename or delete
+
+### CMD
+
+- `move <item1> <item2> <destino>` — move um ou mais arquivos ou diretórios para o diretório de destino.
+- `move dir\* .` — move todo o conteúdo de `dir` para o diretório atual (`.`), respeitando _wildcards_ (`*` e `?`).
+- `copy <arquivo> <destino>` — copia um arquivo para um diretório ou cria uma cópia com outro nome (para copiar diretórios e subpastas, use `xcopy` ou `robocopy`).
+- `ren <arquivo_antigo> <novo_nome>` (ou `rename`) — renomeia um arquivo (ou diretório) no mesmo local; para mover e renomear ao mesmo tempo, use `move <caminho_antigo> <novo_caminho>`.
+- `del <arq1> <arq2>` (ou `erase`) — exclui um ou mais arquivos (não exclui diretórios vazios nem árvores de pastas).
+- `rmdir <dir>` (ou `rd <dir>`) — exclui um diretório vazio.
+- `rmdir /s /q <dir>` — exclui um diretório e todo o seu conteúdo aninhado recursivamente (`/s` inclui subpastas e arquivos; `/q` omite a confirmação).
+
+### PowerShell
+
+> No PowerShell, `mv`, `cp` e `rm` existem como _aliases_ para _cmdlets_ (`Move-Item`, `Copy-Item`, `Remove-Item`). O comportamento ao passar vários itens ou mover/copiar diretórios costuma ser mais previsível usando os _cmdlets_ explícitos ou listas separadas por vírgula.
+
+- `Move-Item -Path <item1>, <item2> -Destination <destino>` (ou `mv <item1>, <item2> <destino>`) — move um ou mais arquivos ou diretórios para o destino informado.
+- `Move-Item -Path dir\* -Destination .` (ou `mv dir\* .`) — move todo o conteúdo de `dir` para o diretório atual (`.`) usando _wildcard_.
+- `Copy-Item -Path <arquivo> -Destination <destino>` (ou `cp <arquivo> <destino>`) — copia um arquivo para um diretório ou cria uma cópia com outro nome (para diretórios com conteúdo, use `-Recurse`).
+- `Rename-Item -Path <arquivo_antigo> -NewName <novo_nome>` — renomeia um arquivo ou diretório no local atual; para mover e renomear juntos, use `Move-Item`.
+- `Remove-Item -Path <arq1>, <arq2>` (ou `rm <arq1>, <arq2>`) — exclui um ou mais arquivos.
+- `Remove-Item -Path <dir>` — exclui um diretório vazio (ou pasta sem itens que exijam recursão).
+- `Remove-Item -Path <dir> -Recurse` (ou `rm -r <dir>`) — exclui um diretório e todo o seu conteúdo aninhado recursivamente.
+
+### Bash
+
+- `mv <arg1> <arg2> ... <destino>` — move arquivos e diretórios passados como argumentos para o diretório de destino final (quando há múltiplos argumentos, o último deve ser um diretório).
+- **Wildcards / _globs_:** `mv dir/* .` — move todo o conteúdo visível de `dir` para o diretório atual (`.`); aplicável a outros padrões como `*.txt` ou `nota?.md` (arquivos ocultos começando com `.` exigem atenção extra).
+- `cp <arquivo> <dir>` — cria uma cópia do arquivo dentro do diretório especificado.
+- `cp <arquivo> <novo_arquivo>` — cria uma cópia do arquivo com outro nome (no mesmo diretório ou em outro caminho).
+- `mv <arquivo_original> <novo_nome>` — renomeia um arquivo (ou move e renomeia se indicar outro caminho de destino).
+- `mv <dir> <dir_rename>` — renomeia um diretório (ou move para outro caminho se o destino já existir).
+- `rm <arq1> <arq2> ...` — exclui um ou mais arquivos passados como argumentos.
+- `rm <dir>` — **correção:** no GNU `rm` padrão, `rm <dir>` sem flag falha em diretórios (`cannot remove '...': Is a directory`); para remover diretório vazio, usa-se `rmdir <dir>` (ou `rm -d <dir>`).
+- `rm -r <dir>` — exclui um diretório e todo o seu conteúdo aninhado recursivamente (use `rm -rf <dir>` com cautela, pois força remoção sem confirmação e não pode ser desfeito).
+
+---
+
 5. A bit of plumbing
 6. The command line and the superuser
 7. Hidden files
 8. Conclusion
-
----
-
 9. Command Line Shortcuts
-
-command line keys and wildcards
-
-- wsl: altera para Ububuntu shell
-- pwd: print working directory
-- . : sign (dot) to refer to current working directory
-- cd : change directory command (absolute and relative paths)
-- $env:USERPROFILE: equivalente a ~/ de Linux (PS C:\> cd $env:USERPROFILE)
-- $env : acesso a variáveis de ambiente do powershell
-- echo: echo the follow text
-- cat: concatenar arquivos para a saída de texto
-- ls: list the files and directories
-- rmdir: delete files and dir
-- mkdir: create dir
-- `>` : sing to change the output text to a file; redirection
-- `> >` : sign to appended output text to a file
-- - : mark to zero to more chacacters after
-- ? : mark to one to more diferentes singles chacaters
-- mv: move files and dir command (name, path to dir path)
-- cp: copy the file path to the destination dir path (or other file to be create in the stallment)
-
----
