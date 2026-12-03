@@ -76,6 +76,8 @@
 
 ### Comandos Essenciais de Terminal (Shell / Bash)
 
+> Para aprofundar navegação, manipulação de arquivos, redirecionamentos, permissões e comparativos entre CMD, PowerShell e Bash, consulte [terminal_shell.md](./terminal_shell.md).
+
 - `ls`: Lista arquivos do diretório atual (`dir` no Windows CMD).
   - `ls -a`: Lista também arquivos ocultos (ex: `.git`, `.gitignore`).
   - `ls <dir>`: Lista o conteúdo de uma subpasta sem precisar entrar nela.

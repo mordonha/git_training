@@ -13,8 +13,6 @@
 5. A bit of plumbing
 6. The command line and the superuser
 7. Hidden files
-8. Conclusion
-9. **Command Line Shortcuts**
 
 ---
 
@@ -196,8 +194,85 @@
 
 ---
 
-5. A bit of plumbing
-6. The command line and the superuser
-7. Hidden files
-8. Conclusion
-9. Command Line Shortcuts
+## 5. A bit of plumbing
+
+### CMD
+
+- **Contagem de linhas / palavras / caracteres:** o CMD não tem um comando nativo equivalente ao `wc`; uma alternativa prática sem instalar ferramentas externas é usar o `find /c /v "" <arq>` para contar linhas não vazias ou `findstr /R /N "^" <arq> | find /C ":"` para contar todas as linhas (para palavras e caracteres, costuma-se chamar PowerShell ou utilitários externos).
+- `dir <diretório> > <arquivo>` — cria ou sobrescreve um arquivo com a listagem de itens do diretório especificado (use `>>` para anexar).
+- `<comando1> | <comando2>` — _pipe_: envia o fluxo de texto da saída padrão de `<comando1>` como entrada de `<comando2>` sem precisar de arquivo intermediário (ex.: `dir | findstr ".txt"`).
+- `<comando> /?` — exibe a ajuda/descrição rápida do comando interno ou utilitário do Windows (não existe comando `man` nativo no CMD).
+
+### PowerShell
+
+> No PowerShell, o _pipeline_ (`|`) passa **objetos** por padrão entre _cmdlets_, e a documentação oficial fica acessível via `Get-Help`.
+
+- `(Get-Content <arquivo> | Measure-Object -Line -Word -Character)` — conta linhas, palavras e caracteres do arquivo a partir de objetos de texto.
+- `(Get-Content <arquivo> | Measure-Object -Line).Lines` — conta o número de linhas do arquivo (equivalente prático ao `wc -l`).
+- `(Get-Content <arquivo> -Raw).Length` (ou `(Get-Content <arquivo> | Measure-Object -Character).Characters`) — conta caracteres do arquivo (atenção: `-Raw` lê o arquivo como uma única _string_, incluindo quebras de linha, diferente de somar caracteres por linha).
+- `Get-ChildItem <diretório> > <arquivo>` (ou `Get-ChildItem <diretório> | Out-File <arquivo>`) — salva a listagem de itens do diretório em um arquivo (use `>>` ou `Add-Content` para anexar).
+- `<comando1> | <comando2>` — _pipeline_: passa os objetos ou saídas de `<comando1>` diretamente para `<comando2>` sem arquivo intermediário (ex.: `Get-ChildItem | Where-Object { $_.Extension -eq ".md" }`).
+- `Get-Help <comando>` (ou `help <comando>`, além de `Get-Help <comando> -Examples` / `-Online`) — exibe a documentação e descrição do _cmdlet_ ou comando no PowerShell.
+
+### Bash
+
+- `wc <arquivo>` — exibe na sequência o número de linhas, palavras e bytes/caracteres do arquivo.
+- `wc -l <arquivo>` — exibe apenas o número de linhas (`lines`) do arquivo.
+- `wc -c <arquivo>` — exibe o número de bytes (`-c`; para contagem de caracteres multibyte/UTF-8, usa-se `wc -m <arquivo>`).
+- `ls <diretório> > <arquivo>` — cria ou sobrescreve um arquivo com a listagem de itens do diretório especificado (use `>>` para anexar sem sobrescrever).
+- `<comando1> | <comando2>` — _piping_: envia a saída padrão (`stdout`) de `<comando1>` diretamente como entrada padrão (`stdin`) de `<comando2>`, sem necessidade de arquivos ou diretórios intermediários (ex.: `ls -la | grep ".md"`).
+- `man <comando>` — abre a página de manual (_manual page_) com a descrição, sintaxe e opções do comando (saia pressionando `q`; para comandos internos do próprio Bash como `cd` ou `echo`, use também `help <comando>`).
+
+---
+
+## 6. The command line and the superuser
+
+### CMD
+
+> No Windows, não existe o conceito de _superuser_ (`root`) do Unix/Linux; em vez disso, há contas com privilégios de **Administrador** (via UAC — _User Account Control_).
+
+- **Abrir sessão elevada (Administrador):** no CMD, não há comando `su` ou `sudo` nativo equivalente; para rodar como Administrador, abra o terminal com **Executar como administrador** ou use `runas /user:Administrador <comando>` (exige senha da conta e abre/executa sob contexto administrativo, sem a mesma semântica de elevação temporária de sessão do `sudo`).
+- `exit` (ou `Ctrl + Z` + `Enter` em alguns contextos de entrada) — encerra a sessão atual do CMD e retorna à janela/processo anterior ou fecha o terminal.
+- **Executar um comando específico com privilégios elevados:** não há `sudo` nativo no CMD padrão; costuma-se abrir um prompt elevado ou usar ferramentas externas/PowerShell (`Start-Process cmd -Verb RunAs` a partir do PowerShell).
+- **Sessão administrativa contínua:** equivale a abrir uma nova janela do `cmd.exe` **como Administrador** — exige cautela, pois qualquer comando altera configurações do sistema ou arquivos protegidos.
+
+### PowerShell
+
+> No Windows, a elevação de privilégios também passa pelo **Administrador** e pelo UAC, em vez de `root`.
+
+- **Sessão elevada (Administrador):** não há `su` nativo; para abrir uma nova janela do PowerShell elevada a partir da sessão atual, usa-se `Start-Process pwsh -Verb RunAs` (ou `powershell` no Windows PowerShell clássico), que dispara o prompt do UAC.
+- `exit` — encerra a sessão atual do PowerShell (ou fecha o subshell/janela).
+- **Executar um comando específico com privilégios elevados:** não existe `sudo` nativo no PowerShell padrão do Windows; o equivalente prático para disparar uma ação elevada é `Start-Process <comando> -Verb RunAs` (ou abrir um terminal elevado).
+- **Sessão administrativa contínua:** abrir uma sessão elevada dá privilégios amplos no sistema; use com atenção para evitar alterações indesejadas no SO ou em serviços.
+
+### Bash
+
+- `su` — troca para outro usuário (por padrão, o _superuser_ / `root`) abrindo uma sessão com privilégios totais sobre o sistema (exige a senha do usuário alvo; em muitas distros como Ubuntu, `root` vem bloqueado por padrão).
+- `exit` ou `Ctrl + D` — encerra o shell ou a sessão elevada atual e retorna ao usuário anterior/local (o `Ctrl + D` envia _End-Of-File_ / `EOF` em uma linha vazia).
+- `sudo <comando>` — executa apenas `<comando>` com privilégios de _superuser_ usando a senha do seu próprio usuário (se autorizado no `sudoers`), mantendo um cache de autenticação temporário (com _timeout_ configurável) antes de pedir a senha novamente.
+- `sudo su` — inicia uma sessão interativa como _superuser_ (`root`) para rodar múltiplos comandos sem repetir `sudo`; exige cautela máxima, pois erros em sessão `root` afetam todo o sistema sem barreiras de permissão do usuário comum.
+
+---
+
+## 7. Hidden files
+
+### CMD
+
+> No Windows, arquivos ocultos são controlados pelo atributo de arquivo **Hidden** (`H`) do sistema de arquivos, e não pelo prefixo `.` no nome (embora arquivos começando com `.` também possam existir e serem tratados como nomes comuns pelo `dir`).
+
+- `attrib +h <arq/dir>` — marca um arquivo ou diretório como oculto (`+h` adiciona o atributo _Hidden_; `-h` remove o atributo).
+- `dir /a:h` — lista apenas os itens com o atributo oculto ativo na pasta atual.
+- `dir /a` — exibe todos os itens, incluindo arquivos ocultos e de sistema (sem `/a`, `dir` oculta itens marcados com `H` ou `S`).
+
+### PowerShell
+
+> No PowerShell, o comportamento depende do provedor do sistema de arquivos (como `FileSystem` no Windows), combinando o atributo `Hidden` do Windows e a filtragem de itens.
+
+- `(Get-Item <arq/dir>).Attributes += 'Hidden'` (ou `attrib +h <arq/dir>`) — define o atributo `Hidden` em um arquivo ou pasta (para remover, use `-= 'Hidden'` ou `attrib -h`).
+- `Get-ChildItem -Force` (ou `ls -Force` / `gci -Force`) — lista todos os itens, incluindo arquivos e pastas ocultos (`Hidden`) e itens de sistema (sem `-Force`, itens com atributo `Hidden` não aparecem na listagem padrão).
+- `Get-ChildItem -Hidden` — lista especificamente apenas os itens marcados com o atributo `Hidden`.
+
+### Bash
+
+- `.<arq/dir>` — em sistemas Unix/Linux, arquivos ou diretórios cujo nome começa com `.` (_dotfiles_, como `.git`, `.env`, `.bashrc`) ficam ocultos por convenção nas listagens padrão e não são casados por _globs_ simples como `*`.
+- `<comando> -a` (ex.: `ls -a`) — inclui arquivos e diretórios ocultos (começados com `.`, além das entradas especiais `.` e `..` no `ls -a`) na operação ou listagem do comando.
